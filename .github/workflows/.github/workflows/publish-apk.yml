@@ -1,0 +1,43 @@
+name: Publish Latest APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: 'Expo EAS APK download URL (https://expo.dev/artifacts/eas/...apk)'
+        required: true
+        type: string
+      tag:
+        description: 'Release tag (e.g. v1.0.4-dev.8)'
+        required: true
+        type: string
+      notes:
+        description: 'Release notes (optional)'
+        required: false
+        default: 'Latest Community Plus Android dev build'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK from Expo
+        env:
+          APK_URL: ${{ inputs.apk_url }}
+        run: |
+          curl -fSL "$APK_URL" -o community-plus-dev.apk
+          ls -lh community-plus-dev.apk
+
+      - name: Create GitHub Release and Upload APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          gh release create "$TAG" community-plus-dev.apk \
+            --title "Community Plus $TAG" \
+            --notes "$NOTES" \
+            --latest
