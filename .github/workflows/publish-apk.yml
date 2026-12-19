@@ -38,6 +38,7 @@ jobs:
           NOTES: ${{ inputs.notes }}
         run: |
           gh release create "$TAG" community-plus-dev.apk \
+            --repo "$GITHUB_REPOSITORY" \
             --title "Community Plus $TAG" \
             --notes "$NOTES" \
             --latest
